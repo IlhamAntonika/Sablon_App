@@ -56,6 +56,11 @@ function RootLayoutNav() {
         <Stack.Screen name="admin" options={{ title: 'Admin' }} />
         <Stack.Screen name="inspirasi/index" options={{ title: 'Inspirasi Kaos' }} />
         <Stack.Screen name="inspirasi/[id]" options={{ title: 'Detail Inspirasi' }} />
+        {/* Modul 5 — Device Access */}
+        <Stack.Screen name="location" options={{ title: 'Deteksi Lokasi' }} />
+        <Stack.Screen name="document" options={{ title: 'Upload File Desain' }} />
+        <Stack.Screen name="camera" options={{ title: 'Kamera Desain' }} />
+        <Stack.Screen name="biometric" options={{ title: 'Keamanan Biometrik' }} />
         {/* Route group (info) tidak muncul di URL: tetap /bantuan. Dibuka sebagai modal, header diatur layout bantuan sendiri. */}
         <Stack.Screen name="(info)/bantuan" options={{ presentation: 'modal', headerShown: false }} />
       </Stack>
