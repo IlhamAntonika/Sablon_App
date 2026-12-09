@@ -24,26 +24,7 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      "expo-secure-store",
-      [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "Izinkan aplikasi mengakses lokasi untuk melengkapi alamat pengiriman sablon."
-        }
-      ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Izinkan aplikasi mengakses kamera untuk memotret referensi desain kaos.",
-          "microphonePermission": false
-        }
-      ],
-      [
-        "expo-local-authentication",
-        {
-          "faceIDPermission": "Izinkan aplikasi memakai Face ID untuk mengamankan desain Anda."
-        }
-      ]
+      "expo-secure-store"
     ],
     "scheme": "sablonapp"
   }

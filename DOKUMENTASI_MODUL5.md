@@ -1,60 +1,57 @@
 # Dokumentasi Demo — Modul 5 (Device Access) pada Sablon_App
 
 Dokumen ini ditulis dari kode yang **benar-benar ada** di project. Nomor baris bisa bergeser sedikit jika kode diubah.
-Rubrik penilaian Modul 5 (PDF hlm. 46, bagian Tugas Pekan Demo = 60%):
+Rubrik penilaian Modul 5 (bagian Tugas Pekan Demo = 60%):
 
 | Kriteria | Bobot | Di mana di aplikasi |
 |---|---|---|
-| Codelab 1–3 (Location, Document Picker, Camera) | 40% | `app/location.tsx`, `app/document.tsx`, `app/camera.tsx` |
-| Minimal satu library Device Access yang dibahas modul | 10% | `expo-location`, `expo-document-picker`, `expo-camera` (ketiganya) |
-| Minimal satu library Device Access lain (selain location/camera/document-picker) | 10% | `expo-local-authentication` → `app/biometric.tsx` |
-| Dokumentasi alur logika kode (5–10 halaman) | 10% | Dokumen ini |
+| Codelab 1–3 | 40% | Dikerjakan di lab sesuai PDF (materi sama diterapkan di app) |
+| Gunakan minimal satu library Device Access yang dibahas modul | 10% | `expo-document-picker` → `components/DesignUploader.tsx` |
+| Gunakan minimal satu library Device Access lain (selain location, camera, document-picker) | 10% | `expo-haptics` → `app/order-confirmation.tsx` (tombol *Kirim Pesanan*) |
+| Buat PDF 5–10 halaman berisi alur logika kode | 10% | Dokumen ini |
 | Menjawab pertanyaan | 15% | Bagian 8 di bawah |
 | Menyelesaikan modifikasi kode | 15% | Bagian 9 di bawah |
 
+Pada aplikasi ini **hanya satu** library Device Access dari modul yang dipakai, yaitu **Document Picker**, ditambah **satu** library Device Access di luar modul, yaitu **Haptics**.
+
 ---
 
-## 1. Fitur baru: akses perangkat native
+## 1. Fitur baru
 
-Empat halaman baru ditambahkan ke aplikasi sablon, semuanya diakses dari beranda di bawah judul **DEVICE ACCESS**:
+1. **Document Picker (expo-document-picker)** — Tombol **Choose from File** di halaman *Upload Design*. Pengguna memilih file gambar (PNG/JPG/JPEG) dari penyimpanan perangkat. Ini menggantikan tombol galeri sebelumnya (*Choose from Gallery*), dengan lokasi yang sama di alur desain.
+2. **Haptics (expo-haptics)** — Saat tombol **Kirim Pesanan** di halaman *Konfirmasi Pesanan* ditekan, perangkat memberi **umpan balik getar**. Getar tambahan juga dipicu saat pesanan berhasil (success) atau gagal (error).
 
-1. **Deteksi Lokasi (GPS)** — `expo-location`: minta izin, ambil koordinat (latitude, longitude, accuracy), tampilkan.
-2. **Upload File Desain** — `expo-document-picker`: pilih file dari penyimpanan, tampilkan nama/ukuran/MIME/URI.
-3. **Kamera Desain** — `expo-camera`: izin kamera, tampilkan preview `CameraView`, ganti kamera depan/belakang.
-4. **Keamanan Biometrik** — `expo-local-authentication`: cek dukungan biometrik perangkat lalu verifikasi (library Device Access **lain**, memenuhi kriteria tambahan).
-
-**Integrasi dengan modul sebelumnya:** halaman memakai pola routing Modul 2 (`Stack.Screen` di `_layout.tsx`, `router.back()`), komponen `Btn` dan tema gelap (`C`, `s`) dari `utils/theme.ts`, serta konsep state + conditional rendering dari Modul 2.
+**Integrasi dengan modul sebelumnya:** Document Picker masuk ke alur desain (Modul 1) lewat komponen `DesignUploader` yang sudah ada; hasil file dipakai oleh mockup editor (`draft.designUri` + `designSize`). Haptics memakai tombol `Btn` dan alur `submit()` yang sudah ada di `order-confirmation.tsx` (Modul 1–2), tanpa mengubah logika penyimpanan pesanan.
 
 ---
 
 ## 2. Struktur file
 
-**Baru:**
-| File | Isi |
-|---|---|
-| `app/location.tsx` | Akses Location/GPS (`expo-location`) |
-| `app/document.tsx` | Akses Document Picker (`expo-document-picker`) |
-| `app/camera.tsx` | Akses Camera (`expo-camera`) |
-| `app/biometric.tsx` | Akses biometrik (`expo-local-authentication`) — library tambahan |
-
-**Diubah (kecil):**
+**Diubah:**
 | File | Perubahan |
 |---|---|
-| `app/_layout.tsx` | +4 baris `Stack.Screen` (location, document, camera, biometric) |
-| `app/index.tsx` | +1 section **DEVICE ACCESS** berisi 4 tautan `<Link>` |
-| `app.json` | +3 config plugin (`expo-location`, `expo-camera`, `expo-local-authentication`) untuk teks izin iOS/Android |
-| `package.json` | +4 dependency hasil `npx expo install` |
+| `components/DesignUploader.tsx` | Ganti `expo-image-picker` → `expo-document-picker`; tombol *Choose from Gallery* → *Choose from File*; dimensi gambar dibaca via `Image.getSize` |
+| `app/order-confirmation.tsx` | + import `expo-haptics`; getar saat tombol ditekan + notifikasi sukses/gagal |
+| `package.json` | + `expo-document-picker`, `expo-haptics`; hapus paket device access yang tidak dipakai |
+| `app.json` | Hapus config plugin device access yang tidak dipakai (lokasi/kamera/biometrik) |
+
+**Dihapus (tidak dipakai lagi):**
+| File | Alasan |
+|---|---|
+| `app/location.tsx` | Fitur Location/GPS tidak dipakai |
+| `app/document.tsx` | Document Picker dipindah ke alur *Upload Design* |
+| `app/camera.tsx` | Fitur Camera tidak dipakai |
+| `app/biometric.tsx` | Fitur biometrik tidak dipakai |
 
 ---
 
 ## 3. Penjelasan konsep (bahasa sederhana)
 
-- **Native Device Access** = aplikasi memakai fitur perangkat (GPS, kamera, file, sensor) lewat **API/library native**, bukan mengontrol hardware secara langsung. Di Expo, library seperti `expo-location` menjadi "jembatan" antara kode TypeScript dan kemampuan native Android/iOS.
-- **Permission (izin)** = persetujuan pengguna sebelum aplikasi memakai fitur sensitif. GPS dan kamera butuh izin; document picker **tidak** butuh izin runtime (memakai UI bawaan sistem).
-- **`PermissionResponse` / status** = hasil dari meminta izin. Properti `status` berisi `'granted'` (diberikan) atau `'denied'` (ditolak). Kita memeriksa status ini **sebelum** memakai fitur.
-- **`async`/`await`** = fungsi yang mengakses perangkat umumnya **asynchronous** (mengembalikan Promise) karena butuh waktu. `await` dipakai untuk menunggu hasilnya.
-- **Conditional rendering** = menampilkan komponen hanya jika syarat terpenuhi. Dipakai untuk menangani state yang masih `null` (lokasi belum ada) dan untuk menampilkan tombol izin vs kamera.
-- **Union type** (di document picker) = tipe yang bisa bernilai salah satu dari beberapa bentuk. `DocumentPickerResult` = `DocumentPickerSuccessResult | DocumentPickerCanceledResult`.
+- **Native Device Access** = aplikasi memakai fitur perangkat (file, getaran) lewat API/library native, bukan mengakses hardware langsung. Di Expo, `expo-document-picker` dan `expo-haptics` menjadi jembatan antara kode TypeScript dan kemampuan native Android/iOS.
+- **Permission (izin)** = persetujuan pengguna sebelum fitur sensitif dipakai. **Document picker tidak butuh izin runtime** karena memakai UI bawaan sistem (iOS `UIDocumentPickerViewController`, Android Storage Access Framework). **Haptics juga tidak butuh izin.**
+- **`async`/`await`** = fungsi yang membuka file picker bersifat asynchronous (mengembalikan `Promise`). `await` menunggu pengguna memilih file, lalu `Promise` selesai (*resolved*).
+- **Union type** = tipe yang bisa bernilai salah satu bentuk. `DocumentPickerResult = DocumentPickerSuccessResult | DocumentPickerCanceledResult`.
+- **Haptics** = getaran halus pada perangkat. `impactAsync` = getar "sentuhan" umum; `notificationAsync` = pola getar khusus notifikasi (berhasil/gagal).
 
 ---
 
@@ -62,82 +59,64 @@ Empat halaman baru ditambahkan ke aplikasi sablon, semuanya diakses dari beranda
 
 | Materi Modul 5 | File : baris | Keterangan |
 |---|---|---|
-| `requestForegroundPermissionsAsync()` | `app/location.tsx`:20 | Minta izin lokasi → `Promise<LocationPermissionResponse>` |
-| Object destructuring untuk `status` | `app/location.tsx`:20 | `const { status } = await ...` |
-| Cek `PermissionStatus` | `app/location.tsx`:21 | `if (status !== 'granted')` |
-| `getCurrentPositionAsync()` | `app/location.tsx`:26 | Ambil posisi → `Promise<LocationObject>` |
-| State bertipe `LocationObject` | `app/location.tsx`:13 | `useState<Location.LocationObject \| null>(null)` |
-| Conditional rendering saat null | `app/location.tsx`:45 | `{location && (...)}` |
-| `getDocumentAsync()` | `app/document.tsx`:17 | Membuka UI pilih file → `Promise<DocumentPickerResult>` |
-| Membedakan canceled vs success | `app/document.tsx`:19 | `if (!result.canceled)` |
-| `assets[0]` (array `DocumentPickerAsset`) | `app/document.tsx`:21 | `setDocument(result.assets[0])` |
-| `name`, `size`, `mimeType`, `uri` | `app/document.tsx`:44-47 | Metadata file ditampilkan |
-| `useCameraPermissions()` | `app/camera.tsx`:12 | Hook izin kamera `[permission, requestPermission]` |
-| Conditional rendering (loading/denied/granted) | `app/camera.tsx`:17, 26, 40 | Tiga `return` berbeda |
-| `<CameraView>` + `flex: 1` | `app/camera.tsx`:42 | Preview butuh ukuran agar terlihat |
-| Toggle kamera depan/belakang | `app/camera.tsx`:14, 46 | State `facing` (`'front' \| 'back'`) |
-| Library Device Access tambahan | `app/biometric.tsx`:27-37 | `hasHardwareAsync`, `isEnrolledAsync`, `supportedAuthenticationTypesAsync` |
-| `authenticateAsync()` | `app/biometric.tsx`:43 | Verifikasi biometrik + `{ success }` |
+| Import `expo-document-picker` | `components/DesignUploader.tsx`:3 | `import * as DocumentPicker from 'expo-document-picker'` |
+| `getDocumentAsync()` | `components/DesignUploader.tsx`:18 | Membuka UI pilih file → `Promise<DocumentPickerResult>` |
+| Filter tipe file | `components/DesignUploader.tsx`:19 | `type: ['image/png', 'image/jpeg']` |
+| Membedakan canceled vs success | `components/DesignUploader.tsx`:23 | `if (res.canceled) return;` |
+| Mengambil `assets[0]` | `components/DesignUploader.tsx`:25 | `DocumentPickerAsset` |
+| Membaca metadata (`mimeType`, `name`, `uri`) | `components/DesignUploader.tsx`:25–28 | validasi format PNG/JPG |
+| Membaca dimensi gambar | `components/DesignUploader.tsx`:30–34 | `Image.getSize(uri, (w,h)=>…)` (picker tidak memberi width/height) |
+| Tombol *Choose from File* | `components/DesignUploader.tsx`:41 | Memicu `pick()` |
+| Import `expo-haptics` | `app/order-confirmation.tsx`:1 | `import * as Haptics from 'expo-haptics'` |
+| Haptics saat tombol ditekan | `app/order-confirmation.tsx`:30 | `Haptics.impactAsync(ImpactFeedbackStyle.Medium)` |
+| Haptics notifikasi sukses | `app/order-confirmation.tsx`:42 | `Haptics.notificationAsync(NotificationFeedbackType.Success)` |
+| Haptics notifikasi gagal | `app/order-confirmation.tsx`:46 | `Haptics.notificationAsync(NotificationFeedbackType.Error)` |
 
 ---
 
-## 5. Cara kerja alur logika tiap fitur
+## 5. Cara kerja alur logika
 
-**Location/GPS (`app/location.tsx`):**
+**Document Picker — tombol *Choose from File* (`components/DesignUploader.tsx`):**
 ```
-tekan "Ambil Lokasi" → getLocation()
- → setLoading(true)
- → await requestForegroundPermissionsAsync()
- → status !== 'granted' ?  tampil Alert "Izin ditolak" dan berhenti
-                        :  await getCurrentPositionAsync() → setLocation(loc)
- → finally setLoading(false)
- → render: {location && <Hasil Lokasi: lat, long, accuracy>}
-```
-
-**Document Picker (`app/document.tsx`):**
-```
-tekan "Pilih Dokumen" → pickDocument()
- → await getDocumentAsync({ type: '*/*', copyToCacheDirectory: true })
- → result.canceled (user batal) ?  tidak lakukan apa-apa (state tetap null)
-                                 :  setDocument(result.assets[0])
- → render: {document && <Info File: name, size, mimeType, uri>}
+tekan "Choose from File" → pick()
+ → setError('')
+ → await DocumentPicker.getDocumentAsync({ type: ['image/png','image/jpeg'], copyToCacheDirectory: true })
+ → res.canceled ?  berhenti (tidak error)
+                : ambil a = res.assets[0]
+                  → validasi uri ada? format PNG/JPG?
+                  → Image.getSize(a.uri, (w,h) => onPicked(a.uri, w, h), () => error)
+ → onPicked mengisi draft: designUri + designSize {w,h}
+ → thumbnail design tampil
 ```
 
-**Camera (`app/camera.tsx`):**
+**Haptics — tombol *Kirim Pesanan* (`app/order-confirmation.tsx`):**
 ```
-useCameraPermissions() → permission (nilai awal null saat loading)
- → null            → tampil spinner (loading)
- → !granted        → tampil tombol "Berikan Izin" → requestPermission()
- → granted         → <CameraView style={{flex:1}} facing={facing}/>
-                     tombol toggle → setFacing('front' | 'back')
-```
-
-**Biometrik (`app/biometric.tsx`):**
-```
-useEffect → Promise.all(hasHardwareAsync, isEnrolledAsync, supportedAuthenticationTypesAsync)
-          → simpan ke state (hardware, enrolled, jenis)
-tombol "Verifikasi" → authenticateAsync({ promptMessage, cancelLabel })
-                    → res.success ? "berhasil" : "gagal"
+tekan "Kirim Pesanan" → submit()
+ → Haptics.impactAsync(Medium)              // getar saat tombol ditekan
+ → validasi nama & nomor WhatsApp
+ → await createOrder(...)
+     → sukses: Haptics.notificationAsync(Success) → reset() → ke halaman sukses
+     → gagal : Haptics.notificationAsync(Error)   → tampilkan pesan error
 ```
 
-**Mengapa conditional rendering penting?**
-- Lokasi: state awal `null` → kalau langsung `location.coords.latitude` akan error *"possibly null"*. `{location && ...}` mencegahnya.
-- Kamera: saat izin masih dimuat, `permission` bernilai `null` → kita render spinner dulu. Saat belum granted, render tombol izin. Baru saat granted render kamera.
+**Mengapa dimensi dibaca dengan `Image.getSize`?**
+Berbeda dari image picker, `DocumentPickerAsset` hanya berisi `name`, `size`, `mimeType`, `uri` — **tanpa** `width`/`height`. Padahal mockup editor butuh `designSize` (rasio gambar) agar desain tampil proporsional. `Image.getSize(uri, (w, h) => …)` membaca dimensi dari file gambar secara asynchronous, lalu hasilnya diteruskan ke `onPicked`.
 
-**Mengapa `CameraView` butuh `flex: 1`?**
-Tanpa ukuran, komponen kamera tidak punya ruang untuk menampilkan preview sehingga layar tampak kosong (persis bug yang dibahas di PDF hlm. 40).
+**Mengapa haptics memakai `.catch(() => {})`?**
+`impactAsync`/`notificationAsync` mengembalikan `Promise<void>`. Di lingkungan yang tidak punya hardware getar (mis. web/emulator) panggilan bisa gagal; `.catch(() => {})` mencegah *unhandled rejection* sehingga aplikasi tetap aman. Getar adalah bonus UX, bukan syarat fungsional, jadi kegagalannya diabaikan.
+
+**Mengapa memilih Document Picker (bukan gallery)?**
+Sesuai ketentuan tugas: hanya **satu** library Device Access dari modul yang diterapkan. Document Picker dipilih karena paling masuk akal untuk alur unggah desain, dan tidak memerlukan izin runtime.
 
 ---
 
 ## 6. Langkah demonstrasi di ponsel (Expo Go)
 
-Syarat: jalankan `npx expo start --go --clear`, scan QR dengan Expo Go. (Fitur ini memakai modul native yang sudah ada di Expo Go, jadi tidak perlu build development.)
+Syarat: jalankan `npx expo start --go --clear`, scan QR dengan Expo Go.
 
-1. **Location/GPS:** Beranda → **Deteksi Lokasi (GPS)** → **Ambil Lokasi**. Saat diminta izin, pilih *Allow*. Muncul **Hasil Lokasi** berisi *Latitude*, *Longitude*, *Accuracy*. (Jika tidak muncul prompt izin, berarti pengaturan ponsel sudah *Always Allow*.)
-2. **Document Picker:** Beranda → **Upload File Desain** → **Pilih Dokumen**. Pilih file apa pun. Muncul **Info File**: Nama, Ukuran, Tipe (MIME), URI. Tekan *Cancel* → tidak terjadi apa-apa (state tidak berubah).
-3. **Camera:** Beranda → **Kamera Desain** → **Berikan Izin** → kamera muncul. Tekan **Ganti ke Kamera Depan/Belakang** berkali-kali untuk berpindah kamera.
-4. **Biometrik:** Beranda → **Keamanan Biometrik**. Terlihat status *Hardware biometrik*, *Biometrik terdaftar*, dan *Jenis didukung*. Tekan **Verifikasi** → prompt Face ID/Sidik Jari muncul.
-5. **Cek fitur lama:** *Mulai Design*, *Inspirasi Kaos*, *Pesanan Saya*, *Bantuan*, *Admin* (Modul 1–3) tetap berjalan.
+1. **Document Picker:** Beranda → **Mulai Design** → pilih baju & ukuran → **Lanjutkan** → halaman *Upload Design* → tekan **Choose from File** → pilih file PNG/JPG dari penyimpanan. Thumbnail design muncul, lalu tekan **Gunakan Design**.
+2. **Haptics:** lanjutkan ke *Customize Design* → **Konfirmasi Design** → isi Nama & Nomor WhatsApp → tekan **Kirim Pesanan**. Perangkat bergetar, lalu muncul halaman *Berhasil*.
+3. **Cek fitur lama:** *Inspirasi Kaos*, *Pesanan Saya*, *Bantuan*, *Admin* (Modul 1–3) tetap berjalan.
 
 ---
 
@@ -146,56 +125,54 @@ Syarat: jalankan `npx expo start --go --clear`, scan QR dengan Expo Go. (Fitur i
 | Pengujian | Hasil |
 |---|---|
 | `npx tsc --noEmit` | Lulus, 0 error |
-| `npx expo lint` (file baru + yang diubah) | 0 error. (1 warning pre-existing di `_layout.tsx`: dependency `router` di `useEffect`) |
-| `npx expo install expo-location expo-document-picker expo-camera expo-local-authentication` | Berhasil, versi SDK 58 cocok |
+| `npx expo lint` (file yang diubah) | 0 error |
+| `npx expo install expo-haptics` | Berhasil, versi SDK 58 (`~58.0.8`) |
+| Hapus paket device access tak terpakai | Berhasil (8 paket dihapus) |
 
 **Batasan pengujian yang perlu kamu tahu:**
-- **Belum diuji di ponsel sungguhan.** Location, camera, dan biometrik hanya bisa diverifikasi di perangkat nyata (simulator/emulator sebagian mendukung). Jalankan lewat Expo Go di iPhone/Android untuk memastikan izin muncul dan kamera tampil.
-- Biometrik bergantung perangkat: jika ponsel tidak punya Face ID/sidik jari, tombol **Verifikasi** akan nonaktif (disabled) — ini perilaku yang diharapkan.
-- Lokasi butuh GPS aktif dan izin diberikan; di emulator, koordinat biasanya berupa lokasi simulasi.
+- **Belum diuji di ponsel sungguhan.** Document Picker hanya bisa dipastikan di perangkat/Expo Go; di web ia memakai file input browser.
+- **Haptics tidak terasa di emulator/web.** Getaran hanya muncul di perangkat fisik yang mendukung, dan tidak menimbulkan error bila tidak didukung.
+- Jika file yang dipilih ternyata bukan gambar valid, aplikasi menampilkan pesan error dan tidak melanjutkan ke mockup.
 
 ---
 
 ## 8. Contoh pertanyaan asisten + jawaban (berdasarkan kode ini)
 
 **1. Apa itu Native Device Access?**
-Kemampuan aplikasi memakai fitur perangkat (GPS, kamera, file) lewat API/library native, bukan mengontrol hardware langsung. Di Expo, `expo-location`/`expo-camera`/`expo-document-picker` menjadi jembatannya.
+Kemampuan aplikasi memakai fitur perangkat (file, getaran) lewat API/library native. Di app ini: `expo-document-picker` (memilih file) dan `expo-haptics` (getaran).
 
-**2. Kenapa kita harus minta izin dulu sebelum mengambil lokasi?**
-Karena lokasi adalah data sensitif. `requestForegroundPermissionsAsync()` memunculkan prompt izin; hasilnya `LocationPermissionResponse` dengan properti `status` yang kita periksa (`if (status !== 'granted')`) di `location.tsx`:21.
+**2. Library Device Access dari modul apa yang dipakai, dan di mana?**
+`expo-document-picker`, dipakai di `components/DesignUploader.tsx` pada tombol **Choose from File** (baris 18 `getDocumentAsync`).
 
-**3. Apa tipe kembalian `getCurrentPositionAsync()`? Apa isinya?**
-`Promise<LocationObject>`. Objeknya punya `coords` berisi `latitude`, `longitude`, `accuracy` (dan lainnya). Karena `coords` itulah kita memakai `LocationObject` sebagai tipe state (`location.tsx`:13).
+**3. Library Device Access tambahan apa yang dipakai, dan di mana?**
+`expo-haptics`, dipakai di `app/order-confirmation.tsx`: getar saat tombol **Kirim Pesanan** ditekan (baris 30), plus getar notifikasi sukses/gagal (baris 42, 46).
 
-**4. Kenapa state `location` dimulai `null`? Apa akibatnya kalau tidak dicek?**
-Karena lokasi belum ada sampai user menekan tombol dan izin diberikan. Kalau langsung dipakai, TypeScript error *"possibly null"*. Solusinya conditional rendering `{location && ...}` di `location.tsx`:45.
+**4. Kenapa document picker tidak butuh izin runtime?**
+Karena ia memakai UI bawaan sistem (iOS `UIDocumentPickerViewController`, Android Storage Access Framework) yang sudah mengatur akses file; pengguna memilih file secara eksplisit sehingga tidak perlu prompt izin manual.
 
-**5. Apa beda `DocumentPickerSuccessResult` dan `DocumentPickerCanceledResult`?**
-`DocumentPickerResult` adalah *union* dari keduanya. Jika user batal, hasilnya `CanceledResult` dengan `canceled: true`. Jika berhasil, `SuccessResult` dengan `assets` (array). Kita cek `if (!result.canceled)` lalu ambil `result.assets[0]` (`document.tsx`:19-21).
+**5. Apa tipe kembalian `getDocumentAsync()`?**
+`Promise<DocumentPickerResult>`, yaitu *union* `DocumentPickerSuccessResult | DocumentPickerCanceledResult`. Kita cek `if (res.canceled) return;` lalu ambil `res.assets[0]`.
 
-**6. Kenapa `assets` berupa array padahal kita pilih satu file?**
-Karena `getDocumentAsync` mendukung `multiple: true`. Default `multiple: false` (satu file), tapi bentuk kembalian tetap array, jadi kita ambil index 0.
+**6. Kenapa `assets` berupa array padahal memilih satu file?**
+Karena `getDocumentAsync` mendukung `multiple: true`. Di sini `multiple: false` (satu file), tetapi bentuk kembalian tetap array, jadi diambil index 0.
 
-**7. Apakah document picker butuh izin runtime seperti lokasi?**
-Tidak. Document picker memakai UI bawaan sistem (`UIDocumentPickerViewController` di iOS / SAF di Android), sehingga tidak ada prompt izin manual.
+**7. Apa isi `DocumentPickerAsset`?**
+`name`, `size?`, `mimeType?`, `uri`, dan `lastModified`. Tidak ada `width`/`height` — karena itu dipakai `Image.getSize`.
 
-**8. Apa yang dikembalikan `useCameraPermissions()`? Bagaimana tiga kondisi render bekerja?**
-Mengembalikan `[permission, requestPermission]`. `permission` bernilai `null` saat loading (render spinner), `permission.granted === false` saat belum diizinkan (render tombol izin), dan `true` saat diizinkan (render `CameraView`). Ini tiga `return` berurutan di `camera.tsx`:17, 26, 40.
+**8. Kenapa memakai `Image.getSize`?**
+Document picker tidak memberi dimensi gambar, sedangkan mockup butuh `designSize` (rasio) agar desain proporsional. `Image.getSize(uri, (w,h)=>…)` membaca ukuran file secara asynchronous (baris 30–34).
 
-**9. Kenapa kamera tampak kosong meski izin sudah diberikan?**
-Karena `CameraView` tidak diberi ukuran. Memberi `style={{ flex: 1 }}` membuatnya mengisi ruang yang tersedia sehingga preview terlihat (`camera.tsx`:42).
+**9. Apa beda `impactAsync` dan `notificationAsync` di haptics?**
+`impactAsync` = getar singkat untuk sentuhan (dipakai saat tombol ditekan). `notificationAsync` = pola getar khusus notifikasi (Success/Error) untuk menandai hasil aksi.
 
-**10. Bagaimana cara mengganti kamera depan/belakang?**
-Dengan state `facing` bertipe `'front' | 'back'` yang dioper ke prop `facing` pada `CameraView`, lalu tombol mengubahnya (`camera.tsx`:14, 46).
+**10. Kenapa hasil haptics diberi `.catch(() => {})`?**
+Karena haptics mengembalikan Promise dan bisa gagal di perangkat/lingkungan tanpa getar. `.catch` mencegah *unhandled rejection* agar aplikasi tidak error; getar hanya bonus UX.
 
-**11. Library Device Access "lain" apa yang kamu pakai, dan untuk apa?**
-`expo-local-authentication` (biometrik). `app/biometric.tsx` mengecek `hasHardwareAsync()`, `isEnrolledAsync()`, `supportedAuthenticationTypesAsync()` lalu memanggil `authenticateAsync()` untuk verifikasi Face ID/sidik jari.
+**11. Apa yang terjadi jika pengguna membatalkan pemilihan file?**
+`res.canceled` bernilai `true`, fungsi langsung `return` tanpa mengubah state dan tanpa menampilkan error.
 
-**12. Apa fungsi `async`/`await` di fitur-fitur ini?**
-Semua fungsi akses perangkat bersifat async (mengembalikan Promise). `await` menunggu izin/posisi/file/kamera selesai sebelum melanjutkan, mis. `await Location.getCurrentPositionAsync({})` di `location.tsx`:26.
-
-**13. Apa itu object destructuring dan di mana dipakai?**
-Cara mengambil properti objek langsung ke variabel. Contoh: `const { status } = await Location.requestForegroundPermissionsAsync()` (`location.tsx`:20) — sama dengan membuat objek lalu mengakses `.status`.
+**12. Apakah haptic mengganggu penyimpanan pesanan?**
+Tidak. Haptic dipanggil tanpa `await` (fire-and-forget) di awal `submit()`, sehingga tidak menahan proses `createOrder`. Pesanan tetap tersimpan seperti biasa.
 
 ---
 
@@ -203,23 +180,23 @@ Cara mengambil properti objek langsung ke variabel. Contoh: `const { status } = 
 
 | Permintaan | Yang diubah |
 |---|---|
-| Tampilkan altitude/heading | tambah `location.coords.altitude` dst. di `app/location.tsx`:48-50 |
-| Izinkan pilih banyak file | `multiple: true` di `app/document.tsx`:17, lalu iterasi `result.assets` |
-| Batasi tipe file dokumen | `type: 'application/pdf'` atau `'image/*'` di `app/document.tsx`:17 |
-| Ambil foto (take picture) | tambah `useRef<CameraView>` + `ref.takePictureAsync()` di `app/camera.tsx` |
-| Default kamera depan | ubah nilai awal `useState<'front' \| 'back'>('front')` di `app/camera.tsx`:14 |
-| Ubah teks prompt biometrik | `promptMessage` di `app/biometric.tsx`:44 |
-| Ubah teks izin kamera/lokasi | `app.json` (plugin `expo-camera` / `expo-location`) |
-| Ganti library tambahan | ganti `expo-local-authentication` dengan mis. `expo-haptics`, `expo-battery`, `expo-sensors` |
-| Sembunyikan fitur dari beranda | hapus `<Link>` yang bersangkutan di `app/index.tsx` |
+| Ubah teks tombol | `title="Choose from File"` di `components/DesignUploader.tsx`:41 |
+| Izinkan semua tipe file | ganti `type: [...]` menjadi `'*/*'` di `components/DesignUploader.tsx`:19 |
+| Izinkan pilih banyak file | `multiple: true`, lalu iterasi `res.assets` |
+| Ganti jenis getar saat tekan | `Haptics.ImpactFeedbackStyle.Light` / `Heavy` di `app/order-confirmation.tsx`:30 |
+| Hapus getar sukses | hapus baris `notificationAsync(Success)` di `app/order-confirmation.tsx`:42 |
+| Tambah getar saat tambah/kurangi quantity | panggil `Haptics.selectionAsync()` di handler `−`/`+` |
+| Ganti library tambahan | ganti `expo-haptics` dengan mis. `expo-battery`, `expo-clipboard`, `expo-sensors` |
+| Kembalikan thumbnail lebih kecil | ubah `width/height` `Image` di `components/DesignUploader.tsx`:45 |
 
 ---
 
 ## 10. Hal yang perlu dipelajari sebelum demo
 
-1. Jelaskan alur tiap halaman dari tombol ditekan sampai data tampil, tanpa membuka kode.
-2. Bedakan kapan sebuah library butuh izin runtime (lokasi, kamera) dan kapan tidak (document picker).
-3. Jelaskan kenapa state `location`/`document` dimulai `null` dan bagaimana conditional rendering menanganinya.
-4. Jelaskan tiga kondisi render di halaman kamera (loading → izin → kamera).
-5. Jelaskan struktur `DocumentPickerResult` sebagai union type dan kenapa `assets` berupa array.
-6. Latihan: ubah satu hal kecil (mis. batasi tipe file) lalu jalankan ulang, tanpa memakai AI.
+1. Jelaskan alur *Choose from File* dari tombol ditekan sampai thumbnail muncul, tanpa membuka kode.
+2. Jelaskan struktur `DocumentPickerResult` (union) dan kenapa `assets` array.
+3. Jelaskan kenapa document picker tidak butuh izin runtime.
+4. Jelaskan kenapa dimensi dibaca lewat `Image.getSize` (picker tidak memberi width/height).
+5. Bedakan `impactAsync` vs `notificationAsync` dan kapan memakainya.
+6. Jelaskan mengapa haptics diberi `.catch(() => {})` dan mengapa tidak di-`await`.
+7. Latihan: ubah teks tombol dan jenis getar, lalu jalankan ulang tanpa memakai AI.

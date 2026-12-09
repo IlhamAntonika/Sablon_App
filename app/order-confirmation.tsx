@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { Image, ScrollView, Text, TextInput, View } from 'react-native';
@@ -25,6 +26,8 @@ export default function OrderConfirmationScreen() {
     return <View style={[s.screen, s.pad]}><Text style={s.sub}>Data pesanan belum lengkap.</Text></View>;
   }
   const submit = async () => {
+    // Modul 5 — Device Access tambahan: Haptics saat tombol "Kirim Pesanan" ditekan.
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     if (!f.name.trim()) return setErr('Nama wajib diisi.');
     if (!f.phone.trim()) return setErr('Nomor WhatsApp wajib diisi.');
     setErr(''); setBusy(true);
@@ -35,9 +38,12 @@ export default function OrderConfirmationScreen() {
         designImage: draft.designUri!,
         mockupData: { templateId: tpl.id, x: draft.position.x, y: draft.position.y, scale: draft.scale, designWidth: draft.designSize!.w, designHeight: draft.designSize!.h },
       });
+      // Getaran notifikasi sukses setelah pesanan berhasil dibuat.
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       reset();
       router.replace({ pathname: '/order-success', params: { id: order.id } });
     } catch {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
       setErr('Gagal menyimpan pesanan. Coba lagi.'); setBusy(false);
     }
   };

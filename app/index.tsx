@@ -61,23 +61,6 @@ export default function HomeScreen() {
         <Btn title="Bantuan" ghost />
       </Link>
 
-      {/* Modul 5 — Device Access: lokasi, document picker, kamera, dan biometrik. */}
-      <Text style={{ color: C.accent, fontWeight: '800', letterSpacing: 3, marginTop: 28, marginBottom: 4 }}>
-        DEVICE ACCESS
-      </Text>
-      <Link href="/location" asChild>
-        <Btn title="Deteksi Lokasi (GPS)" ghost />
-      </Link>
-      <Link href="/document" asChild>
-        <Btn title="Upload File Desain" ghost />
-      </Link>
-      <Link href="/camera" asChild>
-        <Btn title="Kamera Desain" ghost />
-      </Link>
-      <Link href="/biometric" asChild>
-        <Btn title="Keamanan Biometrik" ghost />
-      </Link>
-
       <View style={{ marginTop: 32, alignItems: 'center' }}>
         <Btn title="Admin" ghost small onPress={() => router.push('/admin')} />
       </View>
