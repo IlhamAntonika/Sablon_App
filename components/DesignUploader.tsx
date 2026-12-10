@@ -1,5 +1,4 @@
-// Modul 5 — Device Access: Document Picker (expo-document-picker)
-// Alur: tekan "Choose from File" → getDocumentAsync() → bedakan canceled vs success → baca dimensi via Image.getSize → onPicked(uri, w, h).
+// Document Picker — Device Access Modul 5
 import * as DocumentPicker from 'expo-document-picker';
 import React, { useState } from 'react';
 import { Image, Text, View } from 'react-native';
@@ -13,22 +12,23 @@ export default function DesignUploader({ uri, onPicked }: {
   const pick = async () => {
     setError('');
     try {
-      // getDocumentAsync() → Promise<DocumentPickerResult> (union: SuccessResult | CanceledResult).
-      // Document picker tidak butuh izin runtime (memakai UI bawaan sistem).
+      // 1) buka file picker sistem
       const res = await DocumentPicker.getDocumentAsync({
         type: ['image/png', 'image/jpeg'],
         copyToCacheDirectory: true,
         multiple: false,
       });
-      if (res.canceled) return; // user batal: tidak error
-      // SuccessResult punya `assets` (array DocumentPickerAsset); single file → ambil index 0.
+      // 2) batal?
+      if (res.canceled) return;
+      // 3) ambil file terpilih
       const a = res.assets?.[0];
       if (!a?.uri) return setError('File tidak dapat dibaca. Coba pilih file lain.');
       const ok = /png|jpe?g/i.test(a.mimeType ?? a.name);
       if (!ok) return setError('Format tidak didukung. Gunakan PNG, JPG, atau JPEG.');
-      // Document picker tidak menyediakan width/height, jadi dibaca lewat Image.getSize.
+      // 4) baca dimensi gambar
       Image.getSize(
         a.uri,
+        // 5) kirim ke parent
         (w, h) => onPicked(a.uri, w, h),
         () => setError('Ukuran gambar tidak terbaca. Coba file lain.'),
       );
